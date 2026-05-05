@@ -1,0 +1,111 @@
+<view class="container">
+  <view class="header">
+    <view class="stats-container">
+      <view class="stat-card" bindtap="onTabChange" data-tab="weekly">
+        <text class="stat-label">本周开票</text>
+        <text class="stat-value">¥{{weeklyTotal}}</text>
+      </view>
+      <view class="stat-card" bindtap="onTabChange" data-tab="monthly">
+        <text class="stat-label">本月开票</text>
+        <text class="stat-value">¥{{monthlyTotal}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tab-bar">
+    <view class="tab-item {{currentTab === 'all' ? 'active' : ''}}" bindtap="onTabChange" data-tab="all">
+      全部
+    </view>
+    <view class="tab-item {{currentTab === 'weekly' ? 'active' : ''}}" bindtap="onTabChange" data-tab="weekly">
+      本周
+    </view>
+    <view class="tab-item {{currentTab === 'monthly' ? 'active' : ''}}" bindtap="onTabChange" data-tab="monthly">
+      本月
+    </view>
+    <view class="tab-action">
+      <text class="action-btn" bindtap="onOpenFilter">筛选</text>
+      <text class="action-btn" bindtap="onExportExcel">导出</text>
+    </view>
+  </view>
+
+  <view class="invoice-list">
+    <view class="invoice-item card" wx:for="{{filteredList}}" wx:key="id" bindtap="onViewDetail" data-id="{{item.id}}">
+      <view class="invoice-header">
+        <text class="invoice-title">{{item.title}}</text>
+        <text class="invoice-amount">¥{{item.amount}}</text>
+      </view>
+      <view class="invoice-info">
+        <text class="invoice-date">{{item.date}}</text>
+      </view>
+      <view class="invoice-details">
+        <text class="detail-text">{{item.details}}</text>
+      </view>
+      <view class="invoice-remark" wx:if="{{item.remark}}">
+        <text class="remark-label">备注：</text>
+        <text class="remark-text">{{item.remark}}</text>
+      </view>
+      <view class="invoice-actions">
+        <text class="action-btn delete" bindtap="onDeleteInvoice" data-id="{{item.id}}">删除</text>
+      </view>
+    </view>
+
+    <view class="empty-state" wx:if="{{filteredList.length === 0}}">
+      <text class="empty-icon">📄</text>
+      <text class="empty-text">暂无发票记录</text>
+      <text class="empty-tip">点击下方按钮添加发票</text>
+    </view>
+  </view>
+
+  <view class="add-invoice-btn" bindtap="onAddInvoice">
+    <text class="btn-icon">+</text>
+    <text class="btn-text">添加发票</text>
+  </view>
+
+  <view class="filter-modal {{showFilter ? 'show' : ''}}" wx:if="{{showFilter}}">
+    <view class="filter-overlay" bindtap="onCloseFilter"></view>
+    <view class="filter-content">
+      <view class="filter-header">
+        <text class="filter-title">筛选条件</text>
+        <text class="close-btn" bindtap="onCloseFilter">×</text>
+      </view>
+
+      <view class="filter-body">
+        <view class="filter-group">
+          <text class="filter-label">发票明细包含</text>
+          <input class="filter-input" placeholder="请输入关键词" value="{{filterItem}}" bindinput="onFilterItemInput"/>
+        </view>
+
+        <view class="filter-group">
+          <text class="filter-label">金额范围</text>
+          <view class="amount-range">
+            <input class="filter-input amount-input" type="digit" placeholder="最小金额" value="{{minAmount}}" bindinput="onMinAmountInput"/>
+            <text class="range-separator">-</text>
+            <input class="filter-input amount-input" type="digit" placeholder="最大金额" value="{{maxAmount}}" bindinput="onMaxAmountInput"/>
+          </view>
+        </view>
+
+        <view class="filter-group">
+          <text class="filter-label">开票日期</text>
+          <view class="date-range">
+            <picker mode="date" value="{{startDate}}" bindchange="onStartDateInput">
+              <view class="date-picker">
+                <text>{{startDate || '开始日期'}}</text>
+              </view>
+            </picker>
+            <text class="range-separator">-</text>
+            <picker mode="date" value="{{endDate}}" bindchange="onEndDateInput">
+              <view class="date-picker">
+                <text>{{endDate || '结束日期'}}</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+      </view>
+
+      <view class="filter-footer">
+        <button class="filter-btn clear" bindtap="onClearFilter">清空</button>
+        <button class="filter-btn apply" bindtap="onApplyFilter">应用</button>
+      </view>
+    </view>
+  </view>
+</view>

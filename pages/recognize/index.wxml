@@ -1,0 +1,104 @@
+<view class="container">
+  <view class="source-section">
+    <text class="section-title">发票来源</text>
+    <view class="source-grid">
+      <view class="source-item" bindtap="onChooseImage">
+        <view class="source-icon">🖼️</view>
+        <text class="source-text">相册选择</text>
+      </view>
+      <view class="source-item" bindtap="onTakePhoto">
+        <view class="source-icon">📷</view>
+        <text class="source-text">拍照识别</text>
+      </view>
+      <view class="source-item" bindtap="onChooseFile">
+        <view class="source-icon">📄</view>
+        <text class="source-text">文件发送</text>
+      </view>
+    </view>
+    <view class="source-tip">
+      <text>支持 jpg、png 图片和 pdf 文件</text>
+    </view>
+  </view>
+
+  <view class="preview-section" wx:if="{{tempFilePath}}">
+    <text class="section-title">识别预览</text>
+    <image class="preview-image" src="{{tempFilePath}}" mode="aspectFit"></image>
+  </view>
+
+  <view class="result-section" wx:if="{{showEdit}}">
+    <text class="section-title">识别结果</text>
+    <view class="result-form">
+      <view class="form-item">
+        <text class="form-label">发票抬头</text>
+        <input class="form-input" placeholder="请输入发票抬头" value="{{title}}" bindinput="onTitleInput"/>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">发票金额</text>
+        <input class="form-input" type="digit" placeholder="请输入发票金额" value="{{amount}}" bindinput="onAmountInput"/>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">开票日期</text>
+        <picker mode="date" value="{{date}}" bindchange="onDateInput">
+          <view class="form-picker">
+            <text>{{date || '请选择日期'}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">发票明细</text>
+        <textarea class="form-textarea" placeholder="请输入发票明细（每行一条）" value="{{details}}" bindinput="onDetailsInput"></textarea>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">备注</text>
+        <textarea class="form-textarea" placeholder="请输入备注信息" value="{{remark}}" bindinput="onRemarkInput"></textarea>
+      </view>
+    </view>
+
+    <view class="action-buttons">
+      <button class="btn-cancel" bindtap="onCancel">取消</button>
+      <button class="btn-save" bindtap="onSave">保存</button>
+    </view>
+  </view>
+
+  <view class="manual-section" wx:if="{{!tempFilePath && !showEdit}}">
+    <text class="section-title">手动录入</text>
+    <view class="result-form">
+      <view class="form-item">
+        <text class="form-label">发票抬头</text>
+        <input class="form-input" placeholder="请输入发票抬头" value="{{title}}" bindinput="onTitleInput"/>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">发票金额</text>
+        <input class="form-input" type="digit" placeholder="请输入发票金额" value="{{amount}}" bindinput="onAmountInput"/>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">开票日期</text>
+        <picker mode="date" value="{{date}}" bindchange="onDateInput">
+          <view class="form-picker">
+            <text>{{date || '请选择日期'}}</text>
+          </view>
+        </picker>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">发票明细</text>
+        <textarea class="form-textarea" placeholder="请输入发票明细（每行一条）" value="{{details}}" bindinput="onDetailsInput"></textarea>
+      </view>
+
+      <view class="form-item">
+        <text class="form-label">备注</text>
+        <textarea class="form-textarea" placeholder="请输入备注信息" value="{{remark}}" bindinput="onRemarkInput"></textarea>
+      </view>
+    </view>
+
+    <view class="action-buttons">
+      <button class="btn-save full-width" bindtap="onSave">保存</button>
+    </view>
+  </view>
+</view>

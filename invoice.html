@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>发票管理系统</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f5f5f5;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+      padding: 40px 30px;
+      color: white;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .stats-container {
+      display: flex;
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      display: block;
+      font-size: 32px;
+      font-weight: bold;
+      color: #1890ff;
+    }
+
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      background: white;
+      padding: 0 30px;
+      height: 60px;
+      border-bottom: 1px solid #eee;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .tab-item {
+      font-size: 16px;
+      color: #666;
+      padding: 0 20px;
+      height: 60px;
+      line-height: 60px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s;
+    }
+
+    .tab-item:hover {
+      color: #1890ff;
+    }
+
+    .tab-item.active {
+      color: #1890ff;
+      font-weight: bold;
+    }
+
+    .tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 3px;
+      background: #1890ff;
+      border-radius: 2px;
+    }
+
+    .tab-action {
+      margin-left: auto;
+      display: flex;
+      gap: 20px;
+    }
+
+    .action-btn {
+      font-size: 14px;
+      color: #1890ff;
+      padding: 8px 16px;
+      cursor: pointer;
+      border: 1px solid #1890ff;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .action-btn:hover {
+      background: #1890ff;
+      color: white;
+    }
+
+    .invoice-list {
+      padding: 20px 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .invoice-item {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+      transition: box-shadow 0.3s, transform 0.3s;
+    }
+
+    .invoice-item:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .invoice-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+      flex: 1;
+    }
+
+    .invoice-amount {
+      font-size: 28px;
+      font-weight: bold;
+      color: #1890ff;
+    }
+
+    .invoice-info {
+      margin-bottom: 12px;
+    }
+
+    .invoice-date {
+      font-size: 14px;
+      color: #999;
+    }
+
+    .invoice-details {
+      border-top: 1px solid #f0f0f0;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .detail-text {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .invoice-remark {
+      padding-top: 12px;
+      margin-top: 12px;
+      background: #fafafa;
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .remark-label {
+      font-size: 13px;
+      color: #999;
+    }
+
+    .remark-text {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .invoice-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #f0f0f0;
+    }
+
+    .action-btn.delete {
+      color: #ff4d4f;
+      border-color: #ff4d4f;
+    }
+
+    .action-btn.delete:hover {
+      background: #ff4d4f;
+      color: white;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 0;
+      background: white;
+      border-radius: 12px;
+    }
+
+    .empty-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+    }
+
+    .empty-text {
+      display: block;
+      font-size: 18px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .empty-tip {
+      display: block;
+      font-size: 14px;
+      color: #999;
+    }
+
+    .filter-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-modal.show {
+      display: block;
+    }
+
+    .filter-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: white;
+      border-radius: 20px 20px 0 0;
+      max-height: 80vh;
+      overflow: hidden;
+    }
+
+    .filter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 25px 30px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .filter-title {
+      font-size: 18px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .close-btn {
+      font-size: 32px;
+      color: #999;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .filter-body {
+      padding: 25px 30px;
+      max-height: 50vh;
+      overflow-y: auto;
+    }
+
+    .filter-group {
+      margin-bottom: 30px;
+    }
+
+    .filter-label {
+      display: block;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .filter-input {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 14px;
+    }
+
+    .amount-range, .date-range {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .amount-input {
+      flex: 1;
+    }
+
+    .range-separator {
+      color: #999;
+      font-size: 14px;
+    }
+
+    .date-picker {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .filter-footer {
+      display: flex;
+      gap: 15px;
+      padding: 25px 30px;
+      border-top: 1px solid #eee;
+    }
+
+    .filter-btn {
+      flex: 1;
+      height: 45px;
+      line-height: 45px;
+      border-radius: 22px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.3s;
+    }
+
+    .filter-btn:hover {
+      opacity: 0.9;
+    }
+
+    .filter-btn.clear {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .filter-btn.apply {
+      background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+      color: white;
+    }
+
+    .add-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(24, 144, 255, 0.4);
+      transition: transform 0.3s;
+    }
+
+    .add-btn:hover {
+      transform: scale(1.1);
+    }
+
+    @media (max-width: 768px) {
+      .stats-container {
+        flex-direction: column;
+      }
+
+      .tab-bar {
+        flex-wrap: wrap;
+        height: auto;
+        padding: 10px 15px;
+      }
+
+      .tab-item {
+        padding: 0 12px;
+        height: 45px;
+        line-height: 45px;
+      }
+
+      .tab-action {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+      }
+
+      .invoice-list {
+        padding: 15px;
+      }
+
+      .invoice-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .invoice-amount {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>发票管理系统</h1>
+    <p>便捷管理您的发票信息</p>
+    <div class="stats-container">
+      <div class="stat-card">
+        <span class="stat-label">本周开票</span>
+        <span class="stat-value">¥<span id="weeklyTotal">0</span></span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">本月开票</span>
+        <span class="stat-value">¥<span id="monthlyTotal">0</span></span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">发票总数</span>
+        <span class="stat-value" id="totalCount">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item active" data-tab="all" onclick="switchTab('all')">全部</div>
+    <div class="tab-item" data-tab="weekly" onclick="switchTab('weekly')">本周</div>
+    <div class="tab-item" data-tab="monthly" onclick="switchTab('monthly')">本月</div>
+    <div class="tab-action">
+      <span class="action-btn" onclick="openFilter()">筛选</span>
+      <span class="action-btn" onclick="exportExcel()">导出</span>
+    </div>
+  </div>
+
+  <div class="invoice-list" id="invoiceList">
+    <div class="empty-state">
+      <span class="empty-icon">📄</span>
+      <span class="empty-text">暂无发票记录</span>
+      <span class="empty-tip">点击下方按钮添加发票</span>
+    </div>
+  </div>
+
+  <div class="add-btn" onclick="showAddModal()">+</div>
+
+  <div class="filter-modal" id="filterModal">
+    <div class="filter-overlay" onclick="closeFilter()"></div>
+    <div class="filter-content">
+      <div class="filter-header">
+        <span class="filter-title">筛选条件</span>
+        <span class="close-btn" onclick="closeFilter()">×</span>
+      </div>
+      <div class="filter-body">
+        <div class="filter-group">
+          <span class="filter-label">发票明细包含</span>
+          <input type="text" class="filter-input" id="filterItem" placeholder="请输入关键词">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">金额范围</span>
+          <div class="amount-range">
+            <input type="number" class="filter-input amount-input" id="minAmount" placeholder="最小金额">
+            <span class="range-separator">-</span>
+            <input type="number" class="filter-input amount-input" id="maxAmount" placeholder="最大金额">
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">开票日期</span>
+          <div class="date-range">
+            <input type="date" class="date-picker" id="startDate">
+            <span class="range-separator">-</span>
+            <input type="date" class="date-picker" id="endDate">
+          </div>
+        </div>
+      </div>
+      <div class="filter-footer">
+        <button class="filter-btn clear" onclick="clearFilter()">清空</button>
+        <button class="filter-btn apply" onclick="applyFilter()">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filter-modal" id="addModal">
+    <div class="filter-overlay" onclick="closeAddModal()"></div>
+    <div class="filter-content">
+      <div class="filter-header">
+        <span class="filter-title">添加发票</span>
+        <span class="close-btn" onclick="closeAddModal()">×</span>
+      </div>
+      <div class="filter-body">
+        <div class="filter-group">
+          <span class="filter-label">发票抬头</span>
+          <input type="text" class="filter-input" id="addTitle" placeholder="请输入发票抬头">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">发票金额</span>
+          <input type="number" class="filter-input" id="addAmount" placeholder="请输入发票金额">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">开票日期</span>
+          <input type="date" class="filter-input" id="addDate">
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">发票明细</span>
+          <textarea class="filter-input" rows="4" id="addDetails" placeholder="请输入发票明细（每行一条）"></textarea>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">备注</span>
+          <textarea class="filter-input" rows="3" id="addRemark" placeholder="请输入备注信息"></textarea>
+        </div>
+      </div>
+      <div class="filter-footer">
+        <button class="filter-btn clear" onclick="closeAddModal()">取消</button>
+        <button class="filter-btn apply" onclick="saveInvoice()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let invoiceList = [
+      { id: 1, title: '北京科技有限公司', amount: '5000.00', date: '2026-05-01', details: '办公用品\n电脑耗材\n打印纸', remark: '已报销', createTime: '2026-05-01T10:30:00' },
+      { id: 2, title: '上海贸易有限公司', amount: '12000.00', date: '2026-05-02', details: '设备采购\n服务器\n网络设备', remark: '', createTime: '2026-05-02T14:20:00' },
+      { id: 3, title: '广州服务有限公司', amount: '3500.00', date: '2026-04-28', details: '咨询服务\n技术支持', remark: '待审核', createTime: '2026-04-28T09:15:00' },
+      { id: 4, title: '深圳电子有限公司', amount: '8800.00', date: '2026-04-25', details: '电子产品\n显示器\n键盘鼠标', remark: '', createTime: '2026-04-25T16:45:00' },
+      { id: 5, title: '杭州软件有限公司', amount: '20000.00', date: '2026-05-03', details: '软件服务\n系统开发\n技术咨询', remark: '重点项目', createTime: '2026-05-03T11:00:00' },
+      { id: 6, title: '成都科技有限公司', amount: '6500.00', date: '2026-05-04', details: '硬件设备\n笔记本电脑', remark: '', createTime: '2026-05-04T09:30:00' }
+    ];
+
+    let currentTab = 'all';
+
+    function getWeekStart(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff));
+    }
+
+    function calculateStatistics() {
+      const now = new Date();
+      const weekStart = getWeekStart(now);
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+      let weeklyTotal = 0;
+      let monthlyTotal = 0;
+
+      invoiceList.forEach(invoice => {
+        const invoiceDate = new Date(invoice.date);
+        const amount = parseFloat(invoice.amount) || 0;
+        
+        if (invoiceDate >= weekStart) {
+          weeklyTotal += amount;
+        }
+        if (invoiceDate >= monthStart) {
+          monthlyTotal += amount;
+        }
+      });
+
+      document.getElementById('weeklyTotal').textContent = weeklyTotal.toFixed(2);
+      document.getElementById('monthlyTotal').textContent = monthlyTotal.toFixed(2);
+      document.getElementById('totalCount').textContent = invoiceList.length;
+    }
+
+    function renderInvoiceList(list) {
+      const container = document.getElementById('invoiceList');
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon">📄</span>
+            <span class="empty-text">暂无发票记录</span>
+            <span class="empty-tip">点击下方按钮添加发票</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(invoice => `
+        <div class="invoice-item" onclick="viewDetail(${invoice.id})">
+          <div class="invoice-header">
+            <span class="invoice-title">${invoice.title}</span>
+            <span class="invoice-amount">¥${invoice.amount}</span>
+          </div>
+          <div class="invoice-info">
+            <span class="invoice-date">开票日期：${invoice.date}</span>
+          </div>
+          <div class="invoice-details">
+            <span class="detail-text">${invoice.details}</span>
+          </div>
+          ${invoice.remark ? `<div class="invoice-remark">
+            <span class="remark-label">备注：</span>
+            <span class="remark-text">${invoice.remark}</span>
+          </div>` : ''}
+          <div class="invoice-actions">
+            <span class="action-btn delete" onclick="event.stopPropagation(); deleteInvoice(${invoice.id})">删除</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+      document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+
+      let filtered = [...invoiceList];
+      const now = new Date();
+
+      if (tab === 'weekly') {
+        const weekStart = getWeekStart(now);
+        filtered = filtered.filter(item => new Date(item.date) >= weekStart);
+      } else if (tab === 'monthly') {
+        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        filtered = filtered.filter(item => new Date(item.date) >= monthStart);
+      }
+
+      renderInvoiceList(filtered);
+    }
+
+    function openFilter() {
+      document.getElementById('filterModal').classList.add('show');
+    }
+
+    function closeFilter() {
+      document.getElementById('filterModal').classList.remove('show');
+    }
+
+    function applyFilter() {
+      const filterItem = document.getElementById('filterItem').value;
+      const minAmount = parseFloat(document.getElementById('minAmount').value) || 0;
+      const maxAmount = parseFloat(document.getElementById('maxAmount').value) || Infinity;
+      const startDate = document.getElementById('startDate').value;
+      const endDate = document.getElementById('endDate').value;
+
+      let filtered = [...invoiceList];
+
+      if (filterItem) {
+        filtered = filtered.filter(item => item.details.includes(filterItem));
+      }
+
+      filtered = filtered.filter(item => {
+        const amount = parseFloat(item.amount) || 0;
+        return amount >= minAmount && amount <= maxAmount;
+      });
+
+      if (startDate) {
+        filtered = filtered.filter(item => item.date >= startDate);
+      }
+
+      if (endDate) {
+        filtered = filtered.filter(item => item.date <= endDate);
+      }
+
+      renderInvoiceList(filtered);
+      closeFilter();
+    }
+
+    function clearFilter() {
+      document.getElementById('filterItem').value = '';
+      document.getElementById('minAmount').value = '';
+      document.getElementById('maxAmount').value = '';
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      switchTab(currentTab);
+    }
+
+    function showAddModal() {
+      document.getElementById('addModal').classList.add('show');
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').classList.remove('show');
+      document.getElementById('addTitle').value = '';
+      document.getElementById('addAmount').value = '';
+      document.getElementById('addDate').value = '';
+      document.getElementById('addDetails').value = '';
+      document.getElementById('addRemark').value = '';
+    }
+
+    function saveInvoice() {
+      const title = document.getElementById('addTitle').value || '未填写';
+      const amount = document.getElementById('addAmount').value || '0';
+      const date = document.getElementById('addDate').value || new Date().toISOString().split('T')[0];
+      const details = document.getElementById('addDetails').value || '';
+      const remark = document.getElementById('addRemark').value || '';
+
+      if (!title && !amount && !details && !remark) {
+        alert('请至少填写一项信息');
+        return;
+      }
+
+      const newInvoice = {
+        id: Date.now(),
+        title,
+        amount,
+        date,
+        details,
+        remark,
+        createTime: new Date().toISOString()
+      };
+
+      invoiceList.unshift(newInvoice);
+      calculateStatistics();
+      switchTab(currentTab);
+      closeAddModal();
+      alert('保存成功！');
+    }
+
+    function deleteInvoice(id) {
+      if (confirm('确定要删除这条发票记录吗？')) {
+        invoiceList = invoiceList.filter(item => item.id !== id);
+        calculateStatistics();
+        switchTab(currentTab);
+      }
+    }
+
+    function viewDetail(id) {
+      const invoice = invoiceList.find(item => item.id === id);
+      if (invoice) {
+        const remarkText = invoice.remark ? `\n备注：${invoice.remark}` : '';
+        alert(`发票抬头：${invoice.title}\n金额：¥${invoice.amount}\n日期：${invoice.date}\n明细：${invoice.details.replace(/\n/g, '\\n')}${remarkText}`);
+      }
+    }
+
+    function exportExcel() {
+      const list = currentTab === 'weekly' 
+        ? invoiceList.filter(item => new Date(item.date) >= getWeekStart(new Date()))
+        : currentTab === 'monthly'
+        ? invoiceList.filter(item => new Date(item.date) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+        : invoiceList;
+
+      if (list.length === 0) {
+        alert('暂无数据可导出');
+        return;
+      }
+
+      const header = ['序号', '发票抬头', '发票金额', '开票日期', '发票明细', '备注', '创建时间'];
+      const data = list.map((item, index) => [
+        index + 1,
+        item.title,
+        item.amount,
+        item.date,
+        item.details.replace(/\n/g, ' '),
+        item.remark || '',
+        item.createTime.split('T')[0]
+      ]);
+
+      const csvContent = [header.join(','), ...data.map(row => row.join(','))].join('\n');
+      const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      link.setAttribute('href', url);
+      link.setAttribute('download', `发票列表_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    calculateStatistics();
+    renderInvoiceList(invoiceList);
+  </script>
+</body>
+</html>

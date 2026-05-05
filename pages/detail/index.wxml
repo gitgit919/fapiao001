@@ -1,0 +1,69 @@
+<view class="container">
+  <view class="detail-card" wx:if="{{invoice && !isEditing}}">
+    <view class="detail-header">
+      <text class="detail-title">{{invoice.title}}</text>
+      <text class="detail-amount">¥{{invoice.amount}}</text>
+    </view>
+
+    <view class="detail-item">
+      <text class="detail-label">开票日期</text>
+      <text class="detail-value">{{invoice.date}}</text>
+    </view>
+
+    <view class="detail-item">
+      <text class="detail-label">创建时间</text>
+      <text class="detail-value">{{invoice.createTime}}</text>
+    </view>
+
+    <view class="detail-item details-section">
+      <text class="detail-label">发票明细</text>
+      <text class="detail-value details-text">{{invoice.details || '暂无明细'}}</text>
+    </view>
+
+    <view class="detail-item details-section" wx:if="{{invoice.remark}}">
+      <text class="detail-label">备注</text>
+      <text class="detail-value details-text">{{invoice.remark}}</text>
+    </view>
+  </view>
+
+  <view class="edit-card" wx:if="{{isEditing}}">
+    <view class="form-item">
+      <text class="form-label">发票抬头</text>
+      <input class="form-input" placeholder="请输入发票抬头" value="{{editTitle}}" bindinput="onTitleInput"/>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">发票金额</text>
+      <input class="form-input" type="digit" placeholder="请输入发票金额" value="{{editAmount}}" bindinput="onAmountInput"/>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">开票日期</text>
+      <picker mode="date" value="{{editDate}}" bindchange="onDateInput">
+        <view class="form-picker">
+          <text>{{editDate || '请选择日期'}}</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">发票明细</text>
+      <textarea class="form-textarea" placeholder="请输入发票明细" value="{{editDetails}}" bindinput="onDetailsInput"></textarea>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea class="form-textarea" placeholder="请输入备注信息" value="{{editRemark}}" bindinput="onRemarkInput"></textarea>
+    </view>
+  </view>
+
+  <view class="action-buttons" wx:if="{{!isEditing}}">
+    <button class="btn-delete" bindtap="onDelete">删除</button>
+    <button class="btn-edit" bindtap="onEdit">编辑</button>
+  </view>
+
+  <view class="action-buttons" wx:if="{{isEditing}}">
+    <button class="btn-cancel" bindtap="onCancelEdit">取消</button>
+    <button class="btn-save" bindtap="onSaveEdit">保存</button>
+  </view>
+</view>

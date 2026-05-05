@@ -1,0 +1,356 @@
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 150rpx;
+}
+
+.header {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  padding: 40rpx 30rpx;
+}
+
+.stats-container {
+  display: flex;
+  gap: 20rpx;
+}
+
+.stat-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16rpx;
+  padding: 30rpx;
+  text-align: center;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+
+.stat-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #1890ff;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 0 30rpx;
+  height: 88rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.tab-item {
+  font-size: 28rpx;
+  color: #666;
+  padding: 0 20rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  position: relative;
+}
+
+.tab-item.active {
+  color: #1890ff;
+  font-weight: bold;
+}
+
+.tab-item.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40rpx;
+  height: 4rpx;
+  background: #1890ff;
+  border-radius: 2rpx;
+}
+
+.tab-action {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 30rpx;
+}
+
+.action-btn {
+  font-size: 26rpx;
+  color: #1890ff;
+  padding: 8rpx 16rpx;
+}
+
+.action-btn.delete {
+  color: #ff4d4f;
+}
+
+.invoice-list {
+  padding: 20rpx 30rpx;
+}
+
+.invoice-item {
+  margin-bottom: 20rpx;
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.invoice-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  flex: 1;
+}
+
+.invoice-amount {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #1890ff;
+}
+
+.invoice-info {
+  margin-bottom: 12rpx;
+}
+
+.invoice-date {
+  font-size: 26rpx;
+  color: #999;
+}
+
+.invoice-details {
+  border-top: 1rpx solid #f0f0f0;
+  padding-top: 12rpx;
+  margin-top: 12rpx;
+}
+
+.detail-text {
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.invoice-remark {
+  padding-top: 12rpx;
+  margin-top: 12rpx;
+  background: #fafafa;
+  padding: 16rpx;
+  border-radius: 8rpx;
+}
+
+.remark-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.remark-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+.invoice-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 100rpx 0;
+}
+
+.empty-icon {
+  display: block;
+  font-size: 100rpx;
+  margin-bottom: 30rpx;
+}
+
+.empty-text {
+  display: block;
+  font-size: 32rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.empty-tip {
+  display: block;
+  font-size: 26rpx;
+  color: #999;
+}
+
+.add-invoice-btn {
+  position: fixed;
+  bottom: 60rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600rpx;
+  height: 96rpx;
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  border-radius: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 30rpx rgba(24, 144, 255, 0.4);
+}
+
+.btn-icon {
+  font-size: 40rpx;
+  color: white;
+  margin-right: 12rpx;
+  font-weight: bold;
+}
+
+.btn-text {
+  font-size: 32rpx;
+  color: white;
+  font-weight: bold;
+}
+
+.filter-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.filter-modal.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.filter-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.filter-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  border-radius: 24rpx 24rpx 0 0;
+  max-height: 80vh;
+  transition: transform 0.3s;
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #eee;
+}
+
+.filter-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.close-btn {
+  font-size: 50rpx;
+  color: #999;
+  line-height: 1;
+}
+
+.filter-body {
+  padding: 30rpx;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.filter-group {
+  margin-bottom: 40rpx;
+}
+
+.filter-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 16rpx;
+  font-weight: 500;
+}
+
+.filter-input {
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+.amount-range {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.amount-input {
+  flex: 1;
+}
+
+.range-separator {
+  color: #999;
+  font-size: 28rpx;
+}
+
+.date-range {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.date-picker {
+  flex: 1;
+  border: 1rpx solid #ddd;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+}
+
+.filter-footer {
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  border-top: 1rpx solid #eee;
+}
+
+.filter-btn {
+  flex: 1;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+}
+
+.filter-btn.clear {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.filter-btn.apply {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  color: white;
+}
